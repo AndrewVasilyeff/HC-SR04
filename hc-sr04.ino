@@ -17,8 +17,7 @@ void setup() {
   FastLED.addLeds<WS2811, DATA_PIN, RGB>(leds, NUM_LEDS);
   FastLED.setBrightness(100);
   
-  // Тест: если при старте зажглось синим — железо ленты ОК
-  fill_solid(leds, NUM_LEDS, CRGB::Blue);
+  fill_solid(leds, NUM_LEDS, CRGB::Blue);   // Тест: если при старте зажглось синим — железо ленты ОК
   FastLED.show();
   delay(500);
   FastLED.clear();
