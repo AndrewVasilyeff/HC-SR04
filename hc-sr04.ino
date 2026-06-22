@@ -34,17 +34,19 @@ void loop() {
   delayMicroseconds(10);
   digitalWrite(HC_TRIG, LOW);
   
-  // Тайм-аут 20мс, чтобы не зависать, если впереди пустота
-  long duration = pulseIn(HC_ECHO, HIGH, 20000); 
+  // Увеличили тайм-аут до 35мс, чтобы звук успевал вернуться с 3 метров
+  long duration = pulseIn(HC_ECHO, HIGH, 35000); 
   float rawDist = duration / 58.2; // см
 
-  if (rawDist <= 0 || rawDist > 100) rawDist = 100;
+  // Изменили ограничение: теперь датчик видит до 300 см
+  if (rawDist <= 0 || rawDist > 300) rawDist = 300;
 
-  // Сглаживание
+  // Сглаживание (оставляем как было для плавности)
   smoothDist += (rawDist - smoothDist) * 0.1;
 
-  // Логика: 5см (все 21) -> 50см (0)
-  float val = map(constrain(smoothDist * 10, 50, 500), 50, 500, NUM_LEDS * 10, 0);
+  // Новая логика: 5см (все 21 LED горят) -> 300см (все погасли)
+  // Переводим сантиметры в миллиметры: от 50 мм до 3000 мм
+  float val = map(constrain(smoothDist * 10, 50, 3000), 50, 3000, NUM_LEDS * 10, 0);
   float ledCount = val / 10.0;
 
   FastLED.clear();
@@ -62,5 +64,8 @@ void loop() {
   
   // Отладка в порт
   Serial.print("Dist: "); Serial.println(smoothDist);
-  delay(30);
+  
+  // Увеличили паузу до 60мс. Датчику HC-SR04 нужно время между запущенными эхо-волнами,
+  // иначе эхо от прошлых замеров будет мешать новым.
+  delay(60); 
 }
